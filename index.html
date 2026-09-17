@@ -64,6 +64,11 @@
             <label class="radiobtn"><input type="radio" name="scopeMode" value="all" id="scopeAll" checked> 全員</label>
             <label class="radiobtn"><input type="radio" name="scopeMode" value="some" id="scopeSome"> 指定名單</label>
           </div>
+          <input type="text" id="playerSearchInput" placeholder="輸入名字">
+          <div class="row" id="playerChipToolbar" style="margin-top:8px; margin-bottom:2px;">
+            <button class="btn btn-ghost" id="playerSelectAllBtn" type="button">全選目前顯示</button>
+            <button class="btn btn-ghost" id="playerClearSelBtn" type="button">清除已選</button>
+          </div>
           <div class="chipbox" id="chipHints"></div>
 
           <label class="toggle" style="margin-top:14px;">

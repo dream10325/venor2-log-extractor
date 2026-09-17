@@ -1,5 +1,13 @@
 const CHANGELOG_DATA = [
-    {
+  {
+    version: "v1.1.6",
+    date: "2026-09-17",
+    logs: [
+      "嘗試修正人物立繪的顯示狀態問題",
+      "篩選玩家功能改善"
+    ]
+  },
+  {
     version: "v1.1.5",
     date: "2026-09-06",
     logs: [

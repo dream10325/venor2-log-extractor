@@ -167,6 +167,7 @@ function attributeActionPlayers(list){
 }
 
 let selectedPlayers = new Set();
+let playerFilterQuery = '';
 
 function refreshPlayerList(){
   const box = document.getElementById('chipHints');
@@ -185,6 +186,7 @@ function refreshPlayerList(){
     `<span class="chip" data-name="${escapeHtml(n)}">${escapeHtml(n)} · ${counts[n]}</span>`
   ).join('');
   updateChipActiveState();
+  applyPlayerFilter();
 
   box.querySelectorAll('.chip').forEach(chip=>{
     chip.addEventListener('click', ()=>{
@@ -204,6 +206,58 @@ function updateChipActiveState(){
   document.querySelectorAll('#chipHints .chip').forEach(chip=>{
     const name = chip.getAttribute('data-name');
     chip.classList.toggle('active', selectedPlayers.has(name));
+  });
+}
+
+function applyPlayerFilter(){
+  const box = document.getElementById('chipHints');
+  if(!box) return;
+  const q = playerFilterQuery.trim().toLowerCase();
+  let anyVisible = false;
+  box.querySelectorAll('.chip').forEach(chip=>{
+    const name = (chip.getAttribute('data-name') || '').toLowerCase();
+    const match = !q || name.includes(q);
+    chip.classList.toggle('chip-hidden', !match);
+    if(match) anyVisible = true;
+  });
+  let hint = box.querySelector('.chip-empty-hint');
+  if(q && !anyVisible){
+    if(!hint){
+      hint = document.createElement('div');
+      hint.className = 'chip-empty-hint';
+      box.appendChild(hint);
+    }
+    hint.textContent = `沒有符合「${playerFilterQuery.trim()}」的名字`;
+  } else if(hint){
+    hint.remove();
+  }
+}
+
+const playerSearchInputEl = document.getElementById('playerSearchInput');
+if(playerSearchInputEl){
+  playerSearchInputEl.addEventListener('input', e=>{
+    playerFilterQuery = e.target.value;
+    applyPlayerFilter();
+  });
+}
+
+const playerSelectAllBtn = document.getElementById('playerSelectAllBtn');
+if(playerSelectAllBtn){
+  playerSelectAllBtn.addEventListener('click', ()=>{
+    document.getElementById('scopeSome').checked = true;
+    document.querySelectorAll('#chipHints .chip:not(.chip-hidden)').forEach(chip=>{
+      const name = chip.getAttribute('data-name');
+      if(name) selectedPlayers.add(name);
+    });
+    updateChipActiveState();
+  });
+}
+
+const playerClearSelBtn = document.getElementById('playerClearSelBtn');
+if(playerClearSelBtn){
+  playerClearSelBtn.addEventListener('click', ()=>{
+    selectedPlayers.clear();
+    updateChipActiveState();
   });
 }
 

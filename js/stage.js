@@ -6,6 +6,8 @@ const StageModule = (function () {
     right: null
   };
 
+  let lastBgURL = undefined;
+
   function capitalize(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
@@ -100,9 +102,17 @@ const StageModule = (function () {
     stageSlots.left = null;
     stageSlots.center = null;
     stageSlots.right = null;
+    lastBgURL = undefined;
   }
 
   function renderStage(line, ov, sp, bgURL, speakers) {
+    if (bgURL !== lastBgURL) {
+      stageSlots.left = null;
+      stageSlots.center = null;
+      stageSlots.right = null;
+      lastBgURL = bgURL;
+    }
+
     const vnBox = document.getElementById('vnBox');
     const stageBg = document.getElementById('stageBg');
 

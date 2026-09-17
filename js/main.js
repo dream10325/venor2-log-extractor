@@ -618,12 +618,6 @@
 
 })();
 
-// Keep the right column (輸出結果 + 更新紀錄) capped to the left column's
-// (篩選條件) natural height on the two-column desktop layout, instead of
-// letting the grid stretch the shorter column to match a tall changelog.
-// The changelog area then just scrolls internally within whatever room
-// is left. On the stacked/mobile layout the columns aren't side by side,
-// so the imposed height is cleared and each just uses its own content size.
 (function () {
   const leftCol = document.querySelector('.left-col');
   const rightCol = document.querySelector('.right-col');
@@ -633,10 +627,10 @@
 
   function syncRightColHeight() {
     if (stackedQuery.matches) {
-      rightCol.style.height = '';
+      rightCol.style.maxHeight = '';
       return;
     }
-    rightCol.style.height = leftCol.getBoundingClientRect().height + 'px';
+    rightCol.style.maxHeight = leftCol.getBoundingClientRect().height + 'px';
   }
 
   if (window.ResizeObserver) {
