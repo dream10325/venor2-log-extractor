@@ -148,22 +148,37 @@ function parseLog(text){
 }
 
 function attributeActionPlayers(list){
-  const chatPlayers = Array.from(new Set(list.filter(e=>e.type==='chat').map(e=>e.player)));
-  chatPlayers.sort((a,b)=> b.length - a.length);
+  const known = Array.from(new Set(
+    list.filter(e=>e.player).map(e=>e.player)
+  ));
+  known.sort((a,b)=> b.length - a.length);
   for(const e of list){
     if(e.type !== 'action') continue;
-    if(e.player) continue;
+    if(e.player){ e.actorName = e.player; continue; }
     const body = e.text.replace(/^\*\s*/, '');
     let matched = null;
-    for(const name of chatPlayers){
+    for(const name of known){
       if(!name) continue;
       if(body === name || body.startsWith(name + ' ') || body.startsWith(name + '\u3000')){
         matched = name;
         break;
       }
     }
-    e.player = matched;
+    if(matched){
+      e.player = matched;
+      e.actorName = matched;
+      continue;
+    }
+    const g = body.match(/^(\S+?)[ \u3000]/);
+    if(g){
+      e.actorName = g[1];
+      e.actorInferred = true;
+    }
   }
+}
+
+function actorOf(e){
+  return e.player || e.actorName || null;
 }
 
 let selectedPlayers = new Set();
@@ -171,9 +186,14 @@ let playerFilterQuery = '';
 
 function refreshPlayerList(){
   const box = document.getElementById('chipHints');
-  const chatPlayers = entries.filter(e=>e.type==='chat').map(e=>e.player);
   const counts = {};
-  chatPlayers.forEach(p => counts[p] = (counts[p]||0)+1);
+  const chatCounts = {};
+  entries.forEach(e => {
+    const n = actorOf(e);
+    if(!n) return;
+    counts[n] = (counts[n]||0)+1;
+    if(e.type === 'chat') chatCounts[n] = (chatCounts[n]||0)+1;
+  });
   const names = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
 
   selectedPlayers = new Set(Array.from(selectedPlayers).filter(n => counts[n] !== undefined));
@@ -183,7 +203,7 @@ function refreshPlayerList(){
     return;
   }
   box.innerHTML = names.map(n =>
-    `<span class="chip" data-name="${escapeHtml(n)}">${escapeHtml(n)} · ${counts[n]}</span>`
+    `<span class="chip" data-name="${escapeHtml(n)}"${chatCounts[n] ? '' : ' data-action-only="1"'}>${escapeHtml(n)} · ${counts[n]}${chatCounts[n] ? '' : '（僅 /me）'}</span>`
   ).join('');
   updateChipActiveState();
   applyPlayerFilter();
@@ -196,10 +216,16 @@ function refreshPlayerList(){
         selectedPlayers.delete(name);
       } else {
         selectedPlayers.add(name);
+        if(chip.hasAttribute('data-action-only')) enableActionScope();
       }
       updateChipActiveState();
     });
   });
+}
+
+function enableActionScope(){
+  document.getElementById('includeActions').checked = true;
+  document.getElementById('applyScopeToActions').checked = true;
 }
 
 function updateChipActiveState(){
@@ -248,6 +274,7 @@ if(playerSelectAllBtn){
     document.querySelectorAll('#chipHints .chip:not(.chip-hidden)').forEach(chip=>{
       const name = chip.getAttribute('data-name');
       if(name) selectedPlayers.add(name);
+      if(chip.hasAttribute('data-action-only')) enableActionScope();
     });
     updateChipActiveState();
   });
@@ -266,9 +293,9 @@ const NO_CHANNEL_LABEL = '（未分頻道）';
 
 function refreshChannelList(){
   const box = document.getElementById('channelChips');
-  const chatEntries = entries.filter(e=>e.type==='chat');
   const counts = {};
-  chatEntries.forEach(e => {
+  entries.forEach(e => {
+    if(e.type === 'action' && e.channel === null) return;
     const key = e.channel === null ? NO_CHANNEL_LABEL : e.channel;
     counts[key] = (counts[key]||0)+1;
   });
@@ -469,7 +496,8 @@ function runFilter(){
     } else if(e.type === 'action'){
       if(!includeActions) continue;
       if(applyScopeToActions && selectedLower.length > 0){
-        if(!e.player || !selectedLower.includes(e.player.toLowerCase())) continue;
+        const who = actorOf(e);
+        if(!who || !selectedLower.includes(who.toLowerCase())) continue;
       }
       if(selectedChans.length > 0 && e.channel !== null){
         const key = e.channel === null ? NO_CHANNEL_LABEL : e.channel;

@@ -1,5 +1,12 @@
 const CHANGELOG_DATA = [
   {
+    version: "v1.1.7",
+    date: "2026-12-06",
+    logs: [
+      "修正頻道只有/me訊息時無法抓取",
+    ]
+  },
+  {
     version: "v1.1.6",
     date: "2026-09-17",
     logs: [
